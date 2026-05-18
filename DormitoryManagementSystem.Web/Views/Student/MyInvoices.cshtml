@@ -1,0 +1,106 @@
+﻿@model IEnumerable<Invoice>
+@{
+    ViewData["Title"] = "Hóa đơn của tôi";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-3">Danh sách hóa đơn</h1>
+        <p class="text-muted">
+            Bạn có thể gửi thông tin thanh toán trực tiếp tại đây. Sau khi gửi, hệ thống sẽ chờ quản trị viên xác nhận.
+        </p>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã hóa đơn</th>
+                        <th>Phòng</th>
+                        <th>Kỳ hóa đơn</th>
+                        <th>Tổng tiền</th>
+                        <th>Hạn thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th>Thanh toán</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var pendingPayment = item.Payments
+                            .Where(x => !x.IsConfirmed)
+                            .OrderByDescending(x => x.PaymentDate)
+                            .FirstOrDefault();
+                        var statusText = item.Status == InvoiceStatus.Paid
+                            ? item.Status.GetDisplayName()
+                            : pendingPayment is not null
+                                ? "Chờ xác nhận thanh toán"
+                                : item.DueDate.Date < DateTime.Today
+                                    ? InvoiceStatus.Overdue.GetDisplayName()
+                                    : item.Status.GetDisplayName();
+                        var statusClass = item.Status == InvoiceStatus.Paid
+                            ? "status-badge-success"
+                            : pendingPayment is not null
+                                ? "status-badge-info"
+                                : item.DueDate.Date < DateTime.Today
+                                    ? "status-badge-danger"
+                                    : "status-badge-warning";
+
+                        <tr>
+                            <td>@item.InvoiceNumber</td>
+                            <td>@item.Room?.RoomCode</td>
+                            <td>@item.BillingMonth / @item.BillingYear</td>
+                            <td>@item.TotalAmount.ToString("N0") VNĐ</td>
+                            <td>@item.DueDate.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <span class="badge status-badge @statusClass">
+                                    @statusText
+                                </span>
+                            </td>
+                            <td style="min-width: 320px;">
+                                @if (item.Status == InvoiceStatus.Paid)
+                                {
+                                    var confirmedPayment = item.Payments
+                                        .Where(x => x.IsConfirmed)
+                                        .OrderByDescending(x => x.PaymentDate)
+                                        .FirstOrDefault();
+
+                                    <div class="small text-success fw-semibold">Hóa đơn đã được thanh toán.</div>
+                                    @if (confirmedPayment is not null)
+                                    {
+                                        <div class="small text-muted">Phương thức: @confirmedPayment.PaymentMethod.GetDisplayName()</div>
+                                        <div class="small text-muted">Xác nhận lúc: @confirmedPayment.PaymentDate.ToString("dd/MM/yyyy HH:mm")</div>
+                                    }
+                                }
+                                else if (pendingPayment is not null)
+                                {
+                                    <div class="small text-info fw-semibold">Đã gửi yêu cầu thanh toán.</div>
+                                    <div class="small text-muted">Phương thức: @pendingPayment.PaymentMethod.GetDisplayName()</div>
+                                    <div class="small text-muted">Thời gian gửi: @pendingPayment.PaymentDate.ToString("dd/MM/yyyy HH:mm")</div>
+                                    <div class="small text-muted">Mã giao dịch: @(string.IsNullOrWhiteSpace(pendingPayment.TransactionCode) ? "-" : pendingPayment.TransactionCode)</div>
+                                }
+                                else
+                                {
+                                    <form asp-action="SubmitPayment" method="post" class="row g-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="InvoiceId" value="@item.Id" />
+                                        <div class="col-12">
+                                            <select class="form-select form-select-sm" name="PaymentMethod" asp-items="Html.GetEnumSelectList<PaymentMethod>()"></select>
+                                        </div>
+                                        <div class="col-12">
+                                            <input class="form-control form-control-sm" name="TransactionCode" placeholder="Nhập mã giao dịch nếu có" />
+                                        </div>
+                                        <div class="col-12">
+                                            <input class="form-control form-control-sm" name="Notes" placeholder="Ghi chú thêm cho quản trị viên" />
+                                        </div>
+                                        <div class="col-12">
+                                            <button type="submit" class="btn btn-sm btn-primary">Gửi thanh toán</button>
+                                        </div>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

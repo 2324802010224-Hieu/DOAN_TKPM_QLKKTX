@@ -1,0 +1,67 @@
+﻿@model ProfileUpdateDto
+@{
+    ViewData["Title"] = "Cập nhật hồ sơ";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-4">Cập nhật hồ sơ sinh viên</h1>
+        <form asp-action="EditProfile" method="post">
+            <input asp-for="StudentId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <input asp-for="PhoneNumber" class="form-control" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DateOfBirth" class="form-label"></label>
+                    <input asp-for="DateOfBirth" class="form-control" />
+                    <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Gender" class="form-label"></label>
+                    <select asp-for="Gender" asp-items="Html.GetEnumSelectList<Gender>()" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="CitizenId" class="form-label"></label>
+                    <input asp-for="CitizenId" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Faculty" class="form-label"></label>
+                    <input asp-for="Faculty" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ClassName" class="form-label"></label>
+                    <input asp-for="ClassName" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Address" class="form-label"></label>
+                    <input asp-for="Address" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="EmergencyContactName" class="form-label"></label>
+                    <input asp-for="EmergencyContactName" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="EmergencyContactPhone" class="form-label"></label>
+                    <input asp-for="EmergencyContactPhone" class="form-control" />
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                <a class="btn btn-outline-secondary" asp-action="Profile">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

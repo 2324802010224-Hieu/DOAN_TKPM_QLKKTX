@@ -1,0 +1,45 @@
+﻿@model IEnumerable<Invoice>
+@{
+    ViewData["Title"] = "Quản lý hóa đơn";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Danh sách hóa đơn</h2>
+    <a class="btn btn-primary" asp-action="Create">Tạo hóa đơn tháng</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã hóa đơn</th>
+                        <th>Sinh viên</th>
+                        <th>Phòng</th>
+                        <th>Kỳ</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.InvoiceNumber</td>
+                            <td>@item.Student?.FullName</td>
+                            <td>@item.Room?.RoomCode</td>
+                            <td>@item.BillingMonth / @item.BillingYear</td>
+                            <td>@item.TotalAmount.ToString("N0") VNĐ</td>
+                            <td>@item.Status.GetDisplayName()</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Chi tiết</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

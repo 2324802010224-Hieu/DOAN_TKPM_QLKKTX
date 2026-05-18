@@ -1,0 +1,75 @@
+﻿@model IEnumerable<RepairRequest>
+@{
+    ViewData["Title"] = "Báo hỏng thiết bị";
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Gửi báo hỏng thiết bị</h1>
+                @if (ViewBag.CurrentRoomId is not null)
+                {
+                    <form asp-action="CreateRepairRequest" method="post">
+                        <input type="hidden" name="RoomId" value="@ViewBag.CurrentRoomId" />
+                        <div class="mb-3">
+                            <label class="form-label">Phòng</label>
+                            <input class="form-control" value="@ViewBag.CurrentRoomName" disabled />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tiêu đề</label>
+                            <input class="form-control" name="Title" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả</label>
+                            <textarea class="form-control" name="Description" rows="4"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mức độ ưu tiên</label>
+                            <select class="form-select" name="Priority" asp-items="Html.GetEnumSelectList<RepairPriority>()"></select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Gửi báo hỏng</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Bạn chưa có phòng đang ở nên chưa thể gửi báo hỏng.</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Lịch sử báo hỏng</h2>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Ngày gửi</th>
+                                <th>Tiêu đề</th>
+                                <th>Phòng</th>
+                                <th>Ưu tiên</th>
+                                <th>Trạng thái</th>
+                                <th>Ghi chú quản trị</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.RequestedAt.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.Title</td>
+                                    <td>@item.Room?.RoomCode</td>
+                                    <td>@item.Priority.GetDisplayName()</td>
+                                    <td>@item.Status.GetDisplayName()</td>
+                                    <td>@(item.AdminNote ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

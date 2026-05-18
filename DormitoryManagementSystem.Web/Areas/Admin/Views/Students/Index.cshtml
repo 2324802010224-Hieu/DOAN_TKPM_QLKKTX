@@ -1,0 +1,52 @@
+﻿@model IEnumerable<Student>
+@{
+    ViewData["Title"] = "Quản lý sinh viên";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Danh sách sinh viên</h2>
+    <a class="btn btn-primary" asp-area="Admin" asp-controller="Accounts" asp-action="Create">Tạo tài khoản sinh viên</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã SV</th>
+                        <th>Họ tên</th>
+                        <th>SĐT</th>
+                        <th>Khoa</th>
+                        <th>Lớp</th>
+                        <th>Phòng hiện tại</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var activeContract = item.Contracts.FirstOrDefault(x => x.Status == ContractStatus.Active);
+                        <tr>
+                            <td>@item.StudentCode</td>
+                            <td>@item.FullName</td>
+                            <td>@item.PhoneNumber</td>
+                            <td>@item.Faculty</td>
+                            <td>@item.ClassName</td>
+                            <td>@(activeContract?.Room?.RoomCode ?? "Chưa ở")</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Chi tiết</a>
+                                <a class="btn btn-sm btn-outline-warning" asp-action="Edit" asp-route-id="@item.Id">Sửa</a>
+                                <a class="btn btn-sm btn-outline-success" asp-controller="Contracts" asp-action="Assign" asp-route-studentId="@item.Id">Phân phòng</a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

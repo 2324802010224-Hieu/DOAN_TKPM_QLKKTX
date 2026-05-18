@@ -1,0 +1,43 @@
+﻿@model IEnumerable<Payment>
+@{
+    ViewData["Title"] = "Lịch sử thanh toán";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-3">Lịch sử thanh toán</h1>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Ngày thanh toán</th>
+                        <th>Hóa đơn</th>
+                        <th>Phòng</th>
+                        <th>Số tiền</th>
+                        <th>Phương thức</th>
+                        <th>Trạng thái</th>
+                        <th>Mã giao dịch</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.PaymentDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@item.Invoice?.InvoiceNumber</td>
+                            <td>@item.Invoice?.Room?.RoomCode</td>
+                            <td>@item.Amount.ToString("N0") VNĐ</td>
+                            <td>@item.PaymentMethod.GetDisplayName()</td>
+                            <td>
+                                <span class="badge status-badge @(item.IsConfirmed ? "status-badge-success" : "status-badge-warning")">
+                                    @(item.IsConfirmed ? "Đã xác nhận" : "Chờ xác nhận")
+                                </span>
+                            </td>
+                            <td>@(item.TransactionCode ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

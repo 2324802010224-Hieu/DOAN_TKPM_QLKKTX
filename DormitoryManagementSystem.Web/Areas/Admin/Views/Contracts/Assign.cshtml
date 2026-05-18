@@ -1,0 +1,47 @@
+﻿@model AssignRoomDto
+@{
+    ViewData["Title"] = "Phân sinh viên vào phòng";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h4 mb-4">Phân sinh viên vào phòng</h2>
+        <form asp-action="Assign" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="StudentId" class="form-label"></label>
+                    <select asp-for="StudentId" asp-items="ViewBag.Students" class="form-select">
+                        <option value="">-- Chọn sinh viên --</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="RoomId" class="form-label"></label>
+                    <select asp-for="RoomId" asp-items="ViewBag.Rooms" class="form-select">
+                        <option value="">-- Chọn phòng --</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="StartDate" class="form-label"></label>
+                    <input asp-for="StartDate" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DepositAmount" class="form-label"></label>
+                    <input asp-for="DepositAmount" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Notes" class="form-label"></label>
+                    <textarea asp-for="Notes" class="form-control" rows="4"></textarea>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Lưu phân phòng</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

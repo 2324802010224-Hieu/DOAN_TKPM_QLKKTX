@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản trị ký túc xá</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <div class="admin-brand">KTX Admin</div>
+            <nav class="nav flex-column gap-1">
+                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Tổng quan</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="Rooms" asp-action="Index">Quản lý phòng</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="Students" asp-action="Index">Quản lý sinh viên</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="Contracts" asp-action="Index">Phân phòng / hợp đồng</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="MeterReadings" asp-action="Index">Điện nước</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="Invoices" asp-action="Index">Hóa đơn</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="Payments" asp-action="Index">Thanh toán</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="Accounts" asp-action="Index">Tài khoản</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="Requests" asp-action="TransferRequests">YC chuyển phòng</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="Requests" asp-action="ReturnRequests">YC trả phòng</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="Requests" asp-action="RepairRequests">Báo hỏng</a>
+            </nav>
+            <div class="mt-auto pt-4">
+                <a class="btn btn-light btn-sm w-100 mb-2" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+                <form asp-controller="Account" asp-action="Logout" asp-area="" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-light btn-sm w-100">Đăng xuất</button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="admin-content">
+            <header class="admin-header shadow-sm">
+                <div>
+                    <div class="small text-muted">Bảng điều khiển quản trị</div>
+                    <h1 class="h4 mb-0">@ViewData["Title"]</h1>
+                </div>
+            </header>
+
+            <main class="p-4">
+                <partial name="_Notification" />
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,99 @@
+﻿@model IEnumerable<Invoice>
+@{
+    ViewData["Title"] = "Quản lý thanh toán";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h4 mb-3">Xác nhận thanh toán hóa đơn</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Hóa đơn</th>
+                        <th>Sinh viên</th>
+                        <th>Phòng</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Xử lý thanh toán</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var pendingPayment = item.Payments
+                            .Where(x => !x.IsConfirmed)
+                            .OrderByDescending(x => x.PaymentDate)
+                            .FirstOrDefault();
+                        var statusText = item.Status == InvoiceStatus.Paid
+                            ? item.Status.GetDisplayName()
+                            : pendingPayment is not null
+                                ? "Chờ xác nhận thanh toán"
+                                : item.DueDate.Date < DateTime.Today
+                                    ? InvoiceStatus.Overdue.GetDisplayName()
+                                    : item.Status.GetDisplayName();
+                        var statusClass = item.Status == InvoiceStatus.Paid
+                            ? "status-badge-success"
+                            : pendingPayment is not null
+                                ? "status-badge-info"
+                                : item.DueDate.Date < DateTime.Today
+                                    ? "status-badge-danger"
+                                    : "status-badge-warning";
+
+                        <tr>
+                            <td>@item.InvoiceNumber</td>
+                            <td>@item.Student?.FullName</td>
+                            <td>@item.Room?.RoomCode</td>
+                            <td>@item.TotalAmount.ToString("N0") VNĐ</td>
+                            <td>
+                                <span class="badge status-badge @statusClass">@statusText</span>
+                            </td>
+                            <td>
+                                @if (item.Status == InvoiceStatus.Paid)
+                                {
+                                    <span class="badge status-badge status-badge-success">Đã thanh toán</span>
+                                }
+                                else if (pendingPayment is not null)
+                                {
+                                    <div class="small fw-semibold text-info mb-2">Sinh viên đã gửi yêu cầu thanh toán.</div>
+                                    <div class="small text-muted">Thời gian gửi: @pendingPayment.PaymentDate.ToString("dd/MM/yyyy HH:mm")</div>
+                                    <div class="small text-muted">Phương thức: @pendingPayment.PaymentMethod.GetDisplayName()</div>
+                                    <div class="small text-muted">Mã giao dịch: @(string.IsNullOrWhiteSpace(pendingPayment.TransactionCode) ? "-" : pendingPayment.TransactionCode)</div>
+                                    <div class="small text-muted mb-2">Ghi chú: @(string.IsNullOrWhiteSpace(pendingPayment.Notes) ? "-" : pendingPayment.Notes)</div>
+                                    <form asp-action="Confirm" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="InvoiceId" value="@item.Id" />
+                                        <input type="hidden" name="Amount" value="@pendingPayment.Amount" />
+                                        <input type="hidden" name="PaymentMethod" value="@pendingPayment.PaymentMethod" />
+                                        <input type="hidden" name="TransactionCode" value="@pendingPayment.TransactionCode" />
+                                        <input type="hidden" name="Notes" value="@pendingPayment.Notes" />
+                                        <button type="submit" class="btn btn-sm btn-primary">Xác nhận yêu cầu này</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Confirm" method="post" class="row g-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="InvoiceId" value="@item.Id" />
+                                        <div class="col-md-4">
+                                            <input class="form-control form-control-sm" name="Amount" value="@item.TotalAmount" />
+                                        </div>
+                                        <div class="col-md-4">
+                                            <select class="form-select form-select-sm" name="PaymentMethod" asp-items="Html.GetEnumSelectList<PaymentMethod>()"></select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <input class="form-control form-control-sm" name="TransactionCode" placeholder="Mã GD" />
+                                        </div>
+                                        <div class="col-12">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Xác nhận thủ công</button>
+                                        </div>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

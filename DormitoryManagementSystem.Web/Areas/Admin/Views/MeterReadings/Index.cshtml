@@ -1,0 +1,53 @@
+﻿@model IEnumerable<MeterReading>
+@{
+    ViewData["Title"] = "Quản lý chỉ số điện nước";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Danh sách chỉ số điện nước</h2>
+    <a class="btn btn-primary" asp-action="Create">Nhập chỉ số tháng</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Phòng</th>
+                        <th>Tháng/Năm</th>
+                        <th>Điện</th>
+                        <th>Nước</th>
+                        <th>Người nhập</th>
+                        <th>Ngày nhập</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Room?.RoomCode</td>
+                            <td>@item.ReadingMonth / @item.ReadingYear</td>
+                            <td>@item.PreviousElectricNumber -> @item.CurrentElectricNumber</td>
+                            <td>@item.PreviousWaterNumber -> @item.CurrentWaterNumber</td>
+                            <td>@item.CreatedByUser?.FullName</td>
+                            <td>@item.RecordedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-end">
+                                <form asp-action="Delete" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Bạn có chắc muốn xóa chỉ số điện nước của phòng @item.Room?.RoomCode tháng @item.ReadingMonth/@item.ReadingYear không?');">
+                                        Xóa
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

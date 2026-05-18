@@ -1,0 +1,60 @@
+﻿@model Room
+@{
+    ViewData["Title"] = "Chi tiết phòng";
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Thông tin phòng</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Mã phòng</dt>
+                    <dd class="col-sm-7">@Model.RoomCode</dd>
+                    <dt class="col-sm-5">Khu</dt>
+                    <dd class="col-sm-7">@Model.Building</dd>
+                    <dt class="col-sm-5">Tầng</dt>
+                    <dd class="col-sm-7">@Model.Floor</dd>
+                    <dt class="col-sm-5">Sức chứa</dt>
+                    <dd class="col-sm-7">@Model.Capacity</dd>
+                    <dt class="col-sm-5">Đang ở</dt>
+                    <dd class="col-sm-7">@Model.CurrentOccupancy</dd>
+                    <dt class="col-sm-5">Giá phòng</dt>
+                    <dd class="col-sm-7">@Model.PricePerMonth.ToString("N0") VNĐ</dd>
+                    <dt class="col-sm-5">Trạng thái</dt>
+                    <dd class="col-sm-7">@Model.Status.GetDisplayName()</dd>
+                    <dt class="col-sm-5">Mô tả</dt>
+                    <dd class="col-sm-7">@Model.Description</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Hợp đồng liên quan</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Hợp đồng</th>
+                                <th>Sinh viên</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var contract in Model.Contracts.OrderByDescending(x => x.CreatedAt))
+                            {
+                                <tr>
+                                    <td>@contract.ContractNumber</td>
+                                    <td>@contract.Student?.FullName</td>
+                                    <td>@contract.Status.GetDisplayName()</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

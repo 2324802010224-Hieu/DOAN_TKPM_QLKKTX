@@ -1,0 +1,120 @@
+﻿@model MeterReadingDto
+@{
+    ViewData["Title"] = "Nhập chỉ số điện nước";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h4 mb-4">Nhập chỉ số điện nước hàng tháng</h2>
+        <p class="text-muted mb-4">
+            Hệ thống sẽ tự lấy chỉ số cũ gần nhất theo phòng và kỳ nhập. Bạn chỉ cần nhập chỉ số điện mới và nước mới.
+        </p>
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="RoomId" class="form-label"></label>
+                    <select asp-for="RoomId" asp-items="ViewBag.Rooms" class="form-select">
+                        <option value="">-- Chọn phòng --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ReadingMonth" class="form-label"></label>
+                    <input asp-for="ReadingMonth" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ReadingYear" class="form-label"></label>
+                    <input asp-for="ReadingYear" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <div class="alert alert-light border mb-0">
+                        <div class="fw-semibold mb-1">Chỉ số cũ được tự động lấy</div>
+                        <div id="previousReadingLabel" class="small text-muted">@ViewBag.PreviousReadingLabel</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="PreviousElectricNumber" class="form-label"></label>
+                    <input asp-for="PreviousElectricNumber" class="form-control bg-light" readonly />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="CurrentElectricNumber" class="form-label"></label>
+                    <input asp-for="CurrentElectricNumber" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="PreviousWaterNumber" class="form-label"></label>
+                    <input asp-for="PreviousWaterNumber" class="form-control bg-light" readonly />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="CurrentWaterNumber" class="form-label"></label>
+                    <input asp-for="CurrentWaterNumber" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Notes" class="form-label"></label>
+                    <textarea asp-for="Notes" class="form-control" rows="4"></textarea>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Lưu chỉ số</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const roomInput = document.getElementById("RoomId");
+            const monthInput = document.getElementById("ReadingMonth");
+            const yearInput = document.getElementById("ReadingYear");
+            const previousElectricInput = document.getElementById("PreviousElectricNumber");
+            const previousWaterInput = document.getElementById("PreviousWaterNumber");
+            const previousReadingLabel = document.getElementById("previousReadingLabel");
+            const defaultsUrl = "@Url.Action("GetDefaults", "MeterReadings", new { area = "Admin" })";
+
+            async function loadDefaults() {
+                const roomId = Number(roomInput?.value);
+                const readingMonth = Number(monthInput?.value);
+                const readingYear = Number(yearInput?.value);
+
+                if (!roomId || readingMonth < 1 || readingMonth > 12 || readingYear < 2020) {
+                    previousElectricInput.value = "0";
+                    previousWaterInput.value = "0";
+                    previousReadingLabel.textContent = "Chọn phòng để hệ thống tự lấy chỉ số cũ.";
+                    return;
+                }
+
+                const params = new URLSearchParams({
+                    roomId: roomId.toString(),
+                    readingMonth: readingMonth.toString(),
+                    readingYear: readingYear.toString()
+                });
+
+                try {
+                    const response = await fetch(`${defaultsUrl}?${params.toString()}`, {
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Không thể tải chỉ số cũ.");
+                    }
+
+                    const data = await response.json();
+                    previousElectricInput.value = data.previousElectricNumber;
+                    previousWaterInput.value = data.previousWaterNumber;
+                    previousReadingLabel.textContent = data.previousReadingLabel;
+                } catch {
+                    previousReadingLabel.textContent = "Không thể tải chỉ số cũ. Vui lòng thử lại.";
+                }
+            }
+
+            roomInput?.addEventListener("change", loadDefaults);
+            monthInput?.addEventListener("change", loadDefaults);
+            yearInput?.addEventListener("change", loadDefaults);
+            loadDefaults();
+        })();
+    </script>
+}

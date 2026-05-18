@@ -1,0 +1,58 @@
+﻿@model IEnumerable<RoomTransferRequest>
+@{
+    ViewData["Title"] = "Yêu cầu chuyển phòng";
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Gửi yêu cầu chuyển phòng</h1>
+                <p class="text-muted">Phòng hiện tại: <strong>@ViewBag.CurrentRoom</strong></p>
+                <form asp-action="CreateTransferRequest" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Phòng muốn chuyển đến</label>
+                        <select class="form-select" name="DesiredRoomId" asp-items="ViewBag.AvailableRooms"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Lý do chuyển phòng</label>
+                        <textarea class="form-control" name="Reason" rows="4"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Danh sách yêu cầu đã gửi</h2>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Ngày gửi</th>
+                                <th>Phòng hiện tại</th>
+                                <th>Phòng mong muốn</th>
+                                <th>Trạng thái</th>
+                                <th>Ghi chú quản trị</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.RequestedAt.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.CurrentRoom?.RoomCode</td>
+                                    <td>@item.DesiredRoom?.RoomCode</td>
+                                    <td>@item.Status.GetDisplayName()</td>
+                                    <td>@(item.AdminNote ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

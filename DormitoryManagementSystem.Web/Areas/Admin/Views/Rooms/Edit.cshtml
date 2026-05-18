@@ -1,0 +1,64 @@
+﻿@model RoomFormDto
+@{
+    ViewData["Title"] = "Cập nhật phòng";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h4 mb-4">Cập nhật thông tin phòng</h2>
+        <form asp-action="Edit" method="post">
+            <input asp-for="Id" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="RoomCode" class="form-label"></label>
+                    <input asp-for="RoomCode" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Building" class="form-label"></label>
+                    <input asp-for="Building" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Floor" class="form-label"></label>
+                    <input asp-for="Floor" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Capacity" class="form-label"></label>
+                    <input asp-for="Capacity" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="CurrentOccupancy" class="form-label"></label>
+                    <input asp-for="CurrentOccupancy" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<RoomStatus>()" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="PricePerMonth" class="form-label"></label>
+                    <input asp-for="PricePerMonth" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ElectricityPricePerUnit" class="form-label"></label>
+                    <input asp-for="ElectricityPricePerUnit" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="WaterPricePerUnit" class="form-label"></label>
+                    <input asp-for="WaterPricePerUnit" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Lưu cập nhật</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

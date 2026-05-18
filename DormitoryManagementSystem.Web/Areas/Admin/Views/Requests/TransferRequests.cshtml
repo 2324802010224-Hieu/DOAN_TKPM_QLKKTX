@@ -1,0 +1,59 @@
+﻿@model IEnumerable<RoomTransferRequest>
+@{
+    ViewData["Title"] = "Quản lý yêu cầu chuyển phòng";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h4 mb-3">Danh sách yêu cầu chuyển phòng</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Sinh viên</th>
+                        <th>Phòng hiện tại</th>
+                        <th>Phòng mong muốn</th>
+                        <th>Lý do</th>
+                        <th>Trạng thái</th>
+                        <th>Xử lý</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Student?.FullName</td>
+                            <td>@item.CurrentRoom?.RoomCode</td>
+                            <td>@item.DesiredRoom?.RoomCode</td>
+                            <td>@item.Reason</td>
+                            <td>@item.Status.GetDisplayName()</td>
+                            <td>
+                                @if (item.Status == RequestStatus.Pending)
+                                {
+                                    <div class="d-flex gap-2">
+                                        <form asp-action="ReviewTransfer" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="RequestId" value="@item.Id" />
+                                            <input type="hidden" name="IsApproved" value="true" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Duyệt</button>
+                                        </form>
+                                        <form asp-action="ReviewTransfer" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="RequestId" value="@item.Id" />
+                                            <input type="hidden" name="IsApproved" value="false" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Từ chối</button>
+                                        </form>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Đã xử lý</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

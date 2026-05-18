@@ -1,0 +1,60 @@
+﻿@model Student
+@{
+    ViewData["Title"] = "Chi tiết sinh viên";
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Thông tin sinh viên</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Mã sinh viên</dt>
+                    <dd class="col-sm-7">@Model.StudentCode</dd>
+                    <dt class="col-sm-5">Họ tên</dt>
+                    <dd class="col-sm-7">@Model.FullName</dd>
+                    <dt class="col-sm-5">Email</dt>
+                    <dd class="col-sm-7">@Model.User?.Email</dd>
+                    <dt class="col-sm-5">Số điện thoại</dt>
+                    <dd class="col-sm-7">@Model.PhoneNumber</dd>
+                    <dt class="col-sm-5">Khoa</dt>
+                    <dd class="col-sm-7">@Model.Faculty</dd>
+                    <dt class="col-sm-5">Lớp</dt>
+                    <dd class="col-sm-7">@Model.ClassName</dd>
+                    <dt class="col-sm-5">Địa chỉ</dt>
+                    <dd class="col-sm-7">@Model.Address</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Lịch sử hợp đồng</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Mã hợp đồng</th>
+                                <th>Phòng</th>
+                                <th>Ngày bắt đầu</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var contract in Model.Contracts.OrderByDescending(x => x.CreatedAt))
+                            {
+                                <tr>
+                                    <td>@contract.ContractNumber</td>
+                                    <td>@contract.Room?.RoomCode</td>
+                                    <td>@contract.StartDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@contract.Status.GetDisplayName()</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

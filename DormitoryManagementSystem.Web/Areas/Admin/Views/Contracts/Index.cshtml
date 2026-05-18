@@ -1,0 +1,57 @@
+﻿@model IEnumerable<Contract>
+@{
+    ViewData["Title"] = "Quản lý hợp đồng và phân phòng";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Danh sách hợp đồng</h2>
+    <a class="btn btn-primary" asp-action="Assign">Phân sinh viên vào phòng</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Số hợp đồng</th>
+                        <th>Sinh viên</th>
+                        <th>Phòng</th>
+                        <th>Ngày bắt đầu</th>
+                        <th>Giá thuê</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.ContractNumber</td>
+                            <td>@item.Student?.FullName (@item.Student?.StudentCode)</td>
+                            <td>@item.Room?.RoomCode</td>
+                            <td>@item.StartDate.ToString("dd/MM/yyyy")</td>
+                            <td>@item.MonthlyPrice.ToString("N0") VNĐ</td>
+                            <td>@item.Status.GetDisplayName()</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Chi tiết</a>
+                                @if (item.Status == ContractStatus.Pending)
+                                {
+                                    <form asp-action="Approve" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Duyệt</button>
+                                    </form>
+                                }
+                                @if (item.Status == ContractStatus.Active)
+                                {
+                                    <span class="text-muted small">Trả phòng do sinh viên gửi yêu cầu</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

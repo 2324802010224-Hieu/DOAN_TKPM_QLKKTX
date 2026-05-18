@@ -1,0 +1,36 @@
+﻿@model IEnumerable<Room>
+@{
+    ViewData["Title"] = "Danh sách phòng còn trống";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-1">Danh sách phòng còn trống</h1>
+        <p class="text-muted mb-0">Các phòng có thể đăng ký thuê ngay trên hệ thống.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Tạo tài khoản sinh viên</a>
+</div>
+
+<div class="row g-4">
+    @foreach (var room in Model)
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100 room-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <div>
+                            <h2 class="h5 mb-1">@room.RoomCode</h2>
+                            <div class="text-muted">Khu @room.Building - Tầng @room.Floor</div>
+                        </div>
+                        <span class="badge text-bg-success">Còn @(room.Capacity - room.CurrentOccupancy) chỗ</span>
+                    </div>
+                    <div class="mb-2"><strong>Sức chứa:</strong> @room.Capacity người</div>
+                    <div class="mb-2"><strong>Giá phòng:</strong> @room.PricePerMonth.ToString("N0") VNĐ / tháng</div>
+                    <div class="mb-2"><strong>Giá điện:</strong> @room.ElectricityPricePerUnit.ToString("N0") VNĐ / số</div>
+                    <div class="mb-2"><strong>Giá nước:</strong> @room.WaterPricePerUnit.ToString("N0") VNĐ / khối</div>
+                    <div class="text-muted">@room.Description</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

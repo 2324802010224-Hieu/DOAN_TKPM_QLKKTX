@@ -1,0 +1,52 @@
+﻿@model IEnumerable<Room>
+@{
+    ViewData["Title"] = "Quản lý phòng";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Danh sách phòng</h2>
+    <a class="btn btn-primary" asp-action="Create">Thêm phòng</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã phòng</th>
+                        <th>Khu</th>
+                        <th>Tầng</th>
+                        <th>Sức chứa</th>
+                        <th>Đang ở</th>
+                        <th>Giá phòng</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.RoomCode</td>
+                            <td>@item.Building</td>
+                            <td>@item.Floor</td>
+                            <td>@item.Capacity</td>
+                            <td>@item.CurrentOccupancy</td>
+                            <td>@item.PricePerMonth.ToString("N0") VNĐ</td>
+                            <td>@item.Status.GetDisplayName()</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Chi tiết</a>
+                                <a class="btn btn-sm btn-outline-warning" asp-action="Edit" asp-route-id="@item.Id">Sửa</a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

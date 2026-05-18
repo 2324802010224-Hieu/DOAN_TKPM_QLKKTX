@@ -1,0 +1,52 @@
+﻿@model IEnumerable<RepairRequest>
+@{
+    ViewData["Title"] = "Quản lý báo hỏng thiết bị";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h4 mb-3">Danh sách báo hỏng thiết bị</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Sinh viên</th>
+                        <th>Phòng</th>
+                        <th>Tiêu đề</th>
+                        <th>Ưu tiên</th>
+                        <th>Trạng thái</th>
+                        <th>Xử lý</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Student?.FullName</td>
+                            <td>@item.Room?.RoomCode</td>
+                            <td>@item.Title</td>
+                            <td>@item.Priority.GetDisplayName()</td>
+                            <td>@item.Status.GetDisplayName()</td>
+                            <td>
+                                <form asp-action="ReviewRepair" method="post" class="row g-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="RequestId" value="@item.Id" />
+                                    <div class="col-md-6">
+                                        <select class="form-select form-select-sm" name="NewStatus">
+                                            <option value="@RequestStatus.Approved">@RequestStatus.Approved.GetDisplayName()</option>
+                                            <option value="@RequestStatus.Completed">@RequestStatus.Completed.GetDisplayName()</option>
+                                            <option value="@RequestStatus.Rejected">@RequestStatus.Rejected.GetDisplayName()</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <button type="submit" class="btn btn-sm btn-primary">Cập nhật</button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

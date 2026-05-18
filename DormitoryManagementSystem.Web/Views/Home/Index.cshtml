@@ -1,0 +1,86 @@
+﻿@model IEnumerable<Room>
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<section class="hero-section rounded-4 overflow-hidden mb-4">
+    <div class="row g-0 align-items-center">
+        <div class="col-lg-7 p-5">
+            <span class="badge text-bg-warning mb-3">Website quản lý ký túc xá</span>
+            <h1 class="display-5 fw-bold">Quản lý phòng ở, hợp đồng, điện nước và hóa đơn trên một hệ thống duy nhất</h1>
+            <p class="lead text-secondary mt-3">
+                Website hỗ trợ quản trị viên vận hành ký túc xá và hỗ trợ sinh viên theo dõi thông tin phòng, hóa đơn, lịch sử thanh toán, yêu cầu chuyển phòng và báo hỏng thiết bị.
+            </p>
+            <div class="d-flex gap-3 flex-wrap mt-4">
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Login">Đăng nhập hệ thống</a>
+                <a class="btn btn-outline-primary btn-lg" asp-controller="Home" asp-action="Rooms">Xem phòng còn trống</a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="hero-panel h-100 p-4">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="dashboard-card compact">
+                            <div class="text-muted small">Tổng số phòng</div>
+                            <div class="display-6 fw-bold">@ViewBag.TotalRooms</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="dashboard-card compact">
+                            <div class="text-muted small">Phòng còn trống</div>
+                            <div class="display-6 fw-bold">@ViewBag.AvailableRooms</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="dashboard-card compact">
+                            <div class="text-muted small">Tổng chỗ ở</div>
+                            <div class="display-6 fw-bold">@ViewBag.TotalBeds</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="dashboard-card compact">
+                            <div class="text-muted small">Đang sử dụng</div>
+                            <div class="display-6 fw-bold">@ViewBag.CurrentOccupancy</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="h3 mb-1">Một số phòng còn trống</h2>
+            <p class="text-muted mb-0">Sinh viên có thể đăng nhập để đăng ký thuê phòng.</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-controller="Home" asp-action="Rooms">Xem tất cả</a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var room in Model)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100 border-0 shadow-sm room-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h3 class="h5 mb-1">@room.RoomCode</h3>
+                                <div class="text-muted">Khu @room.Building - Tầng @room.Floor</div>
+                            </div>
+                            <span class="badge text-bg-success">Còn @(room.Capacity - room.CurrentOccupancy) chỗ</span>
+                        </div>
+                        <ul class="list-unstyled text-secondary mb-3">
+                            <li>Sức chứa: @room.Capacity người</li>
+                            <li>Giá phòng: @room.PricePerMonth.ToString("N0") VNĐ / tháng</li>
+                            <li>Điện: @room.ElectricityPricePerUnit.ToString("N0") VNĐ / số</li>
+                            <li>Nước: @room.WaterPricePerUnit.ToString("N0") VNĐ / khối</li>
+                        </ul>
+                        <p class="text-muted mb-0">@room.Description</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
